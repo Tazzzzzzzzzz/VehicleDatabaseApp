@@ -8,4 +8,4 @@ Android Studios
 ```
 ## Author and acknowledgment
 
-Tazzzzzzzzzz
+Tazzzzzz
