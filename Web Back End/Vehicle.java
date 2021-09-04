@@ -1,7 +1,6 @@
 /**
  * The Class Vehicle.
  *
- * @author Tazzzzzzzzzz
  */
 /**
 		* Getter and setter methods for vehicle database
