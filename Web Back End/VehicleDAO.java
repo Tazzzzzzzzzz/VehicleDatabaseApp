@@ -182,75 +182,52 @@ public class VehicleDAO {
 		//returns boolean
 		return b;
 	}
-	//Boolean method to inset vehicle. Takes a vehicle parameter
-	public boolean insertVehicle(Vehicle vehicle) throws SQLException {
-		//Displays message for inserting vehicle in database
-		System.out.println("Inserting your NEW vehicle into the database .....");
-		//Nulls connection for setup and use 
-		Connection dbConnection = null;
-		Statement statement = null;
-		//Creates query which inserts values into the vehicle database
-		String query = "INSERT INTO vehicles (vehicle_id, make, model, year, price, license_number, colour, number_doors, transmission, mileage, fuel_type, engine_size, body_style, condition, Notes) VALUES (\"" +
-				//Gets all data for the insert that is needed
-				vehicle.getVehicle_id() + "\"," 
-				+ "\"" + vehicle.getMake() + "\","
-				+ "\"" + vehicle.getModel() + "\","
-				+ "\"" + vehicle.getYear() + "\","
-				+ "\"" + vehicle.getPrice() + "\","
-				+ "\"" + vehicle.getLicense_number() + "\","
-				+ "\"" + vehicle.getColour() + "\","
-				+ "\"" + vehicle.getNumber_doors() + "\","
-				+ "\"" + vehicle.getTransmission() + "\","
-				+ "\"" + vehicle.getMileage() + "\","
-				+ "\"" + vehicle.getFuel_type() + "\","
-				+ "\"" + vehicle.getEngine_size() + "\","
-				+ "\"" + vehicle.getBody_style() + "\","
-				+ "\"" + vehicle.getCondition() + "\","
-				+ "\"" + vehicle.getNotes() + "\")";
-		//Creates a try and catch
-		try {
-			//gets the connection function
-			dbConnection = getDBConnection();
-			//creates the statement for the connection
-			statement = dbConnection.createStatement();
-			//Prints the query
-			System.out.println("SQL Query = " + query);
-			//executes the query that was created above
-			statement.execute(query);
-		} finally {
-			//Closes off the statemen and connection
-			if(statement != null) {
-				statement.close();
-			} if(dbConnection != null) {
-				dbConnection.close();
-			}
-			//Returns false if it hasnt worked
-		} return false;
+	// Column list shared by insert and update. Values are bound as parameters,
+	// never concatenated into the SQL text, so user input cannot change the query.
+	private static final String COLUMNS = "vehicle_id, make, model, year, price, license_number, colour, number_doors, transmission, mileage, fuel_type, engine_size, body_style, condition, Notes";
+
+	// Binds every vehicle field to the statement, starting at parameter 1
+	private void bindVehicle(PreparedStatement ps, Vehicle vehicle) throws SQLException {
+		ps.setInt(1, vehicle.getVehicle_id());
+		ps.setString(2, vehicle.getMake());
+		ps.setString(3, vehicle.getModel());
+		ps.setInt(4, vehicle.getYear());
+		ps.setInt(5, vehicle.getPrice());
+		ps.setString(6, vehicle.getLicense_number());
+		ps.setString(7, vehicle.getColour());
+		ps.setInt(8, vehicle.getNumber_doors());
+		ps.setString(9, vehicle.getTransmission());
+		ps.setInt(10, vehicle.getMileage());
+		ps.setString(11, vehicle.getFuel_type());
+		ps.setInt(12, vehicle.getEngine_size());
+		ps.setString(13, vehicle.getBody_style());
+		ps.setString(14, vehicle.getCondition());
+		ps.setString(15, vehicle.getNotes());
 	}
-	//Boolean method to update a vehicle, takes to parameters vehicle and the vehicle id.
+
+	//Inserts a new vehicle using a prepared statement
+	public boolean insertVehicle(Vehicle vehicle) throws SQLException {
+		System.out.println("Inserting your NEW vehicle into the database .....");
+		String query = "INSERT INTO vehicles (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+		try (Connection dbConnection = getDBConnection();
+				PreparedStatement statement = dbConnection.prepareStatement(query)) {
+			bindVehicle(statement, vehicle);
+			statement.executeUpdate();
+		}
+		return false;
+	}
+
+	//Updates a vehicle by id using a prepared statement
 	public boolean updateVehicle(Vehicle vehicle, int vehicle_id) throws SQLException {
-		//Prints message that vehicle is being updated
 		System.out.println("Updating your vehicle into the database .....");
-		//Nulls connection and sets them up
-		Connection dbConnection = null;
-		Statement statement = null;
-		//Creates the query statement for SQL. Gets parameters
-		String query = "UPDATE vehicles SET vehicle_id = '"+vehicle.getVehicle_id()+"', make = '"+vehicle.getMake()+"', model = '"+vehicle.getModel()+"', year = '"+vehicle.getYear()+"', price = '"+vehicle.getPrice()+"', license_number = '"+vehicle.getLicense_number()+"', colour = '"+vehicle.getColour()+"', number_doors = '"+vehicle.getNumber_doors()+"', transmission = '"+vehicle.getTransmission()+"', mileage = '"+vehicle.getMileage()+"', fuel_type = '"+vehicle.getFuel_type()+"', engine_size = '"+vehicle.getEngine_size()+"', body_style = '"+vehicle.getBody_style()+"', condition = '"+vehicle.getCondition()+"', Notes = '"+vehicle.getNotes()+"' WHERE vehicle_id = " +vehicle_id+ ";";
-		try {
-			//Sets up the connection and creates the statement, that prints the query to the console and executes it
-			dbConnection = getDBConnection();
-			statement = dbConnection.createStatement();
-			System.out.println("SQL Query = " + query);
-			statement.executeUpdate(query);
-			//Closes off the statement and the connection
-		} finally {
-			if(statement != null) {
-				statement.close();
-			} if(dbConnection != null) {
-				dbConnection.close();
-			}
-			//Returns false if it didn't work
-		} return false;
+		String query = "UPDATE vehicles SET vehicle_id = ?, make = ?, model = ?, year = ?, price = ?, license_number = ?, colour = ?, number_doors = ?, transmission = ?, mileage = ?, fuel_type = ?, engine_size = ?, body_style = ?, condition = ?, Notes = ? WHERE vehicle_id = ?";
+		try (Connection dbConnection = getDBConnection();
+				PreparedStatement statement = dbConnection.prepareStatement(query)) {
+			bindVehicle(statement, vehicle);
+			statement.setInt(16, vehicle_id);
+			statement.executeUpdate();
+		}
+		return false;
 	}
 	
 	
